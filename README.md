@@ -24,8 +24,8 @@ teleai-opencode-config/
    - 模型订阅：<https://console.teleai.com.cn/model-service-web/system-management/activation-management>
    - API Key：<https://console.teleai.com.cn/model-service-web/system-management/api-key>
 2. Key 文件（本地或 NAS 共享），每行一个 `sk-...`，脚本按顺序映射为账号 A/B/C。
-   默认路径：`smb://fnos.local/backup/tianyiAI.key.md`（挂载后位于
-   `/run/user/$(id -u)/gvfs/smb-share:server=fnos.local,share=backup/tianyiAI.key.md`），
+   默认路径：`smb://<your-nas-host>/<your-nas-share>/tianyiAI.key.md`（挂载后位于
+   `/run/user/$(id -u)/gvfs/smb-share:server=<your-nas-host>,share=<your-nas-share>/tianyiAI.key.md`），
    可用 `KEY_FILE` 参数覆盖。
 3. OpenCode ≥ v1.14.24（建议最新版）。
 
@@ -33,14 +33,15 @@ teleai-opencode-config/
 
 ```bash
 # 1. 挂载 NAS 共享（如需要）
-gio mount smb://fnos.local/backup
+gio mount smb://<your-nas-host>/<your-nas-share>
 
-# 2. 一键配置（默认读取 NAS 上的 key 文件）
-bash scripts/setup.sh
+# 2. 一键配置（KEY_FILE 必填，见上方"Key 文件"）
+KEY_FILE=/run/user/$(id -u)/gvfs/smb-share:server=<your-nas-host>,share=<your-nas-share>/tianyiAI.key.md \
+  bash scripts/setup.sh
 
-# 或指定 key 文件 / OpenCode 配置路径
+# 或用本地 key 文件 / 指定 OpenCode 配置路径
 KEY_FILE=/path/to/keys.txt bash scripts/setup.sh
-OPENCODE_CONFIG=~/.config/opencode/opencode.jsonc bash scripts/setup.sh
+OPENCODE_CONFIG=~/.config/opencode/opencode.jsonc SET_DEFAULT_MODEL=1 bash scripts/setup.sh
 
 # 3. 桌面版：注销重新登录（加载 environment.d 的环境变量）
 #    终端版：source ~/.bashrc

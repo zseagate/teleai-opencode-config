@@ -7,15 +7,22 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-KEY_FILE="${KEY_FILE:-/run/user/$(id -u)/gvfs/smb-share:server=fnos.local,share=backup/tianyiAI.key.md}"
+# Key 文件路径（每行一个 sk-... Key，按顺序映射 A/B/C）。必填：
+#   NAS 挂载示例: /run/user/$(id -u)/gvfs/smb-share:server=<your-nas-host>,share=<your-nas-share>/tianyiAI.key.md
+#   本地示例:     /path/to/keys.txt
+KEY_FILE="${KEY_FILE:-}"
 CONFIG="${OPENCODE_CONFIG:-$HOME/.config/opencode/opencode.jsonc}"
 SET_DEFAULT_MODEL="${SET_DEFAULT_MODEL:-0}"
 
 VARS=(TELEAI_API_KEY_A TELEAI_API_KEY_B TELEAI_API_KEY_C)
 
 echo "==> 1/5 读取 Key 文件: $KEY_FILE"
+if [ -z "$KEY_FILE" ]; then
+  echo "ERROR: 未设置 KEY_FILE。用 KEY_FILE=/path/to/keys.txt 指定 key 文件"
+  exit 1
+fi
 if [ ! -f "$KEY_FILE" ]; then
-  echo "ERROR: Key 文件不存在。先挂载 NAS 或用 KEY_FILE=/path/to/keys.txt 指定本地文件"
+  echo "ERROR: Key 文件不存在: $KEY_FILE。先挂载 NAS 或检查路径"
   exit 1
 fi
 mapfile -t KEYS < <(grep -oE 'sk-[A-Za-z0-9]+' "$KEY_FILE" | head -3)
