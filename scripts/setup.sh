@@ -1,0 +1,134 @@
+#!/usr/bin/env bash
+# TeleAI -> OpenCode 一键配置（幂等，可重复运行）
+# 用法:
+#   bash scripts/setup.sh
+#   KEY_FILE=/path/to/keys.txt bash scripts/setup.sh
+#   OPENCODE_CONFIG=~/.config/opencode/opencode.jsonc SET_DEFAULT_MODEL=1 bash scripts/setup.sh
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+KEY_FILE="${KEY_FILE:-/run/user/$(id -u)/gvfs/smb-share:server=fnos.local,share=backup/tianyiAI.key.md}"
+CONFIG="${OPENCODE_CONFIG:-$HOME/.config/opencode/opencode.jsonc}"
+SET_DEFAULT_MODEL="${SET_DEFAULT_MODEL:-0}"
+
+VARS=(TELEAI_API_KEY_A TELEAI_API_KEY_B TELEAI_API_KEY_C)
+
+echo "==> 1/5 读取 Key 文件: $KEY_FILE"
+if [ ! -f "$KEY_FILE" ]; then
+  echo "ERROR: Key 文件不存在。先挂载 NAS 或用 KEY_FILE=/path/to/keys.txt 指定本地文件"
+  exit 1
+fi
+mapfile -t KEYS < <(grep -oE 'sk-[A-Za-z0-9]+' "$KEY_FILE" | head -3)
+if [ "${#KEYS[@]}" -ne 3 ]; then
+  echo "ERROR: 需要 3 个 Key，实际读到 ${#KEYS[@]} 个"
+  exit 1
+fi
+
+echo "==> 2/5 写入 ~/.config/environment.d/teleai.conf（桌面版重启后自动加载）"
+mkdir -p "$HOME/.config/environment.d"
+for i in 0 1 2; do
+  printf '%s="%s"\n' "${VARS[$i]}" "${KEYS[$i]}"
+done > "$HOME/.config/environment.d/teleai.conf"
+chmod 600 "$HOME/.config/environment.d/teleai.conf"
+
+echo "==> 3/5 同步 ~/.bashrc（终端版用；先清旧行再写，无重复）"
+{
+  printf '\n'
+  printf '# TeleAI API Keys for OpenCode (xinghe4.1-preview-a/b/c). Do not share this file.\n'
+  for i in 0 1 2; do
+    printf 'export %s="%s"\n' "${VARS[$i]}" "${KEYS[$i]}"
+  done
+} >> "$HOME/.bashrc"
+# 清理可能的历史重复行（以防脚本旧版本运行过）
+sed -i '/^export TELEAI_API_KEY_/d' "$HOME/.bashrc" 2>/dev/null || true
+# 重新追加（sed 已删，上面 append 的行也删了，重写一遍保证顺序干净）
+python3 - "$HOME/.bashrc" "${VARS[@]}" "${KEYS[@]}" <<'PY'
+import sys
+path, vars_, keys = sys.argv[1], sys.argv[2:5], sys.argv[5:8]
+lines = open(path).read().splitlines()
+out = [l for l in lines if not l.startswith("export TELEAI_API_KEY_")]
+out.append("")
+out.append("# TeleAI API Keys for OpenCode (xinghe4.1-preview-a/b/c). Do not share this file.")
+for v, k in zip(vars_, keys):
+    out.append(f'export {v}="{k}"')
+open(path, "w").write("\n".join(out) + "\n")
+PY
+
+echo "==> 4/5 合并 providers 配置块到 $CONFIG"
+python3 - "$CONFIG" "$SCRIPT_DIR/../templates/opencode-providers.jsonc" "$SET_DEFAULT_MODEL" <<'PY'
+import json, os, re, sys
+
+cfg, tpl, set_default = sys.argv[1], sys.argv[2], sys.argv[3] == "1"
+
+def strip_comments(text):
+    text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+    text = re.sub(r"(^|\s)//.*$", "", text, flags=re.M)
+    return text
+
+block = json.dumps(json.loads(strip_comments(open(tpl).read())),
+                   ensure_ascii=False, indent=2)
+block = block.strip()
+if block.startswith("{") and block.endswith("}"):
+    block = block[1:-1].strip()  # 模板是完整对象，取内部键值对
+indented = "\n".join(("    " + l if l.strip() else l)
+                      for l in block.split("\n"))
+
+MARK_START = "// >>> TELEAI PROVIDERS START"
+MARK_END = "// <<< TELEAI PROVIDERS END"
+
+if os.path.exists(cfg):
+    text = open(cfg).read()
+else:
+    text = '{\n  "$schema": "https://opencode.ai/config.json"\n}\n'
+
+if MARK_START in text:
+    i = text.find(MARK_END)
+    tail = text[i + len(MARK_END):]
+    if tail.lstrip().startswith("}"):
+        pass
+    else:
+        indented = indented.rstrip() + ","
+    text = re.sub(re.escape(MARK_START) + r".*?" + re.escape(MARK_END),
+                  MARK_START + "\n" + indented + "\n" + MARK_END,
+                  text, count=1, flags=re.S)
+elif re.search(r'"providers"\s*:\s*\{', text):
+    m = re.search(r'"providers"\s*:\s*\{', text)
+    tail = text[m.end():]
+    if not tail.lstrip().startswith("}"):
+        indented = indented.rstrip() + ","
+    text = (text[:m.end()] + "\n" + MARK_START + "\n" + indented +
+            "\n" + MARK_END + tail)
+else:
+    idx = text.rstrip().rfind("}")
+    text = (text[:idx] +
+            '\n  "providers": {\n' + MARK_START + "\n" + indented + "\n" + MARK_END + "\n  }\n}"
+            + text[idx:])
+
+if set_default:
+    m = re.search(r'"model"\s*:\s*"[^"]*"', text)
+    if m:
+        text = text[:m.start()] + '"model": "xinghe4.1-preview-a/Xing4.1-Preview"' + text[m.end():]
+    else:
+        text = text.rstrip()[:-1] + ',\n  "model": "xinghe4.1-preview-a/Xing4.1-Preview"\n}'
+
+# 合法性校验（去掉注释后按 JSON 解析）
+json.loads(strip_comments(text))
+open(cfg, "w").write(text + "\n")
+print("    配置合并完成，JSON 合法")
+PY
+
+echo "==> 5/5 完成"
+echo
+echo "验证："
+echo "  opencode models | grep xinghe"
+echo "  curl -s -X POST https://api-maas.teleai.com.cn/v1/chat/completions \\"
+echo "    -H \"Authorization: Bearer \$(grep -oE 'sk-[A-Za-z0-9]+' $KEY_FILE | head -1)\" \\"
+echo "    -H 'Content-Type: application/json' \\"
+echo "    -d '{\"model\":\"Xing4.1-Preview\",\"messages\":[{\"role\":\"user\",\"content\":\"hi\"}],\"max_completion_tokens\":16}'"
+if [ "$SET_DEFAULT_MODEL" = "1" ]; then
+  echo
+  echo "已设置默认模型: xinghe4.1-preview-a/Xing4.1-Preview"
+fi
+echo
+echo "桌面版：注销重新登录后生效（加载 environment.d）"
+echo "终端版：source ~/.bashrc 后生效"

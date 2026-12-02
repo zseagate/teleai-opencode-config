@@ -1,0 +1,47 @@
+// TeleAI OpenCode providers 配置块模板
+// 由 scripts/setup.sh 自动合并进 opencode.jsonc（用 START/END 标记定位，幂等替换）。
+// 真实 Key 不写在这里，通过 {env:TELEAI_API_KEY_X} 引用环境变量。
+{
+  "xinghe4.1-preview-a": {
+    "name": "TeleAI 星辰 Xing4.1-Preview (A)",
+    "package": "@opencode/ai/providers/openai-compatible",
+    "settings": {
+      "baseURL": "https://api-maas.teleai.com.cn/v1",
+      "apiKey": "{env:TELEAI_API_KEY_A}"
+    },
+    "models": {
+      "Xing4.1-Preview": {
+        "modelID": "Xing4.1-Preview",
+        "name": "Xing4.1-Preview"
+      }
+    }
+  },
+  "xinghe4.1-preview-b": {
+    "name": "TeleAI 星辰 Xing4.1-Preview (B)",
+    "package": "@opencode/ai/providers/openai-compatible",
+    "settings": {
+      "baseURL": "https://api-maas.teleai.com.cn/v1",
+      "apiKey": "{env:TELEAI_API_KEY_B}"
+    },
+    "models": {
+      "Xing4.1-Preview": {
+        "modelID": "Xing4.1-Preview",
+        "name": "Xing4.1-Preview"
+      }
+    }
+  },
+  "xinghe4.1-preview-c": {
+    "name": "TeleAI 星辰 Xing4.1-Preview (C)",
+    "package": "@opencode/ai/providers/openai-compatible",
+    "settings": {
+      "baseURL": "https://api-maas.teleai.com.cn/v1",
+      "apiKey": "{env:TELEAI_API_KEY_C}"
+    },
+    "models": {
+      "Xing4.1-Preview": {
+        "modelID": "Xing4.1-Preview",
+        "name": "Xing4.1-Preview"
+      }
+    }
+  }
+}
