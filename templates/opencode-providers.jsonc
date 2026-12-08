@@ -1,46 +1,175 @@
 // TeleAI OpenCode providers 配置块模板
 // 由 scripts/setup.sh 自动合并进 opencode.jsonc（用 START/END 标记定位，幂等替换）。
-// 真实 Key 不写在这里，通过 {env:TELEAI_API_KEY_X} 引用环境变量。
+// 真实 Key 不写在这里，通过 /connect 手动输入或设置 TELEAI_API_KEY_X 环境变量。
 {
   "xinghe4.1-preview-a": {
     "name": "TeleAI 星辰 Xing4.1-Preview (A)",
+    "env": ["TELEAI_API_KEY_A"],
     "package": "@opencode/ai/providers/openai-compatible",
     "settings": {
-      "baseURL": "https://api-maas.teleai.com.cn/v1",
-      "apiKey": "{env:TELEAI_API_KEY_A}"
+      "baseURL": "https://api-maas.teleai.com.cn/v1"
+    },
+    "compatibility": {
+      "supportsPromptCacheKey": false
     },
     "models": {
       "Xing4.1-Preview": {
         "modelID": "Xing4.1-Preview",
-        "name": "Xing4.1-Preview"
+        "name": "Xing4.1-Preview",
+        "capabilities": {
+          "tools": true,
+          "input": ["text"],
+          "output": ["text"],
+          "reasoning": { "supported": true }
+        },
+        "compatibility": {
+          "reasoningField": "reasoning_content",
+          "requireReasoning": false
+        },
+        "limit": {
+          "context": 1048576,
+          "output": 131072
+        }
+      },
+      "Xing4.0-29B-A4B": {
+        "modelID": "Xing4.0-29B-A4B",
+        "name": "Xing4.0-29B-A4B",
+        "capabilities": {
+          "tools": true,
+          "input": ["text"],
+          "output": ["text"]
+        },
+        "limit": {
+          "context": 262144,
+          "output": 65536
+        }
+      },
+      "TeleChat3-438B-A24B": {
+        "modelID": "TeleChat3-438B-A24B",
+        "name": "TeleChat3-438B-A24B",
+        "capabilities": {
+          "tools": true,
+          "input": ["text"],
+          "output": ["text"]
+        },
+        "limit": {
+          "context": 262144,
+          "output": 65536
+        }
       }
     }
   },
   "xinghe4.1-preview-b": {
     "name": "TeleAI 星辰 Xing4.1-Preview (B)",
+    "env": ["TELEAI_API_KEY_B"],
     "package": "@opencode/ai/providers/openai-compatible",
     "settings": {
-      "baseURL": "https://api-maas.teleai.com.cn/v1",
-      "apiKey": "{env:TELEAI_API_KEY_B}"
+      "baseURL": "https://api-maas.teleai.com.cn/v1"
+    },
+    "compatibility": {
+      "supportsPromptCacheKey": false
     },
     "models": {
       "Xing4.1-Preview": {
         "modelID": "Xing4.1-Preview",
-        "name": "Xing4.1-Preview"
+        "name": "Xing4.1-Preview",
+        "capabilities": {
+          "tools": true,
+          "input": ["text"],
+          "output": ["text"],
+          "reasoning": { "supported": true }
+        },
+        "compatibility": {
+          "reasoningField": "reasoning_content",
+          "requireReasoning": false
+        },
+        "limit": {
+          "context": 1048576,
+          "output": 131072
+        }
+      },
+      "Xing4.0-29B-A4B": {
+        "modelID": "Xing4.0-29B-A4B",
+        "name": "Xing4.0-29B-A4B",
+        "capabilities": {
+          "tools": true,
+          "input": ["text"],
+          "output": ["text"]
+        },
+        "limit": {
+          "context": 262144,
+          "output": 65536
+        }
+      },
+      "TeleChat3-438B-A24B": {
+        "modelID": "TeleChat3-438B-A24B",
+        "name": "TeleChat3-438B-A24B",
+        "capabilities": {
+          "tools": true,
+          "input": ["text"],
+          "output": ["text"]
+        },
+        "limit": {
+          "context": 262144,
+          "output": 65536
+        }
       }
     }
   },
   "xinghe4.1-preview-c": {
     "name": "TeleAI 星辰 Xing4.1-Preview (C)",
+    "env": ["TELEAI_API_KEY_C"],
     "package": "@opencode/ai/providers/openai-compatible",
     "settings": {
-      "baseURL": "https://api-maas.teleai.com.cn/v1",
-      "apiKey": "{env:TELEAI_API_KEY_C}"
+      "baseURL": "https://api-maas.teleai.com.cn/v1"
+    },
+    "compatibility": {
+      "supportsPromptCacheKey": false
     },
     "models": {
       "Xing4.1-Preview": {
         "modelID": "Xing4.1-Preview",
-        "name": "Xing4.1-Preview"
+        "name": "Xing4.1-Preview",
+        "capabilities": {
+          "tools": true,
+          "input": ["text"],
+          "output": ["text"],
+          "reasoning": { "supported": true }
+        },
+        "compatibility": {
+          "reasoningField": "reasoning_content",
+          "requireReasoning": false
+        },
+        "limit": {
+          "context": 1048576,
+          "output": 131072
+        }
+      },
+      "Xing4.0-29B-A4B": {
+        "modelID": "Xing4.0-29B-A4B",
+        "name": "Xing4.0-29B-A4B",
+        "capabilities": {
+          "tools": true,
+          "input": ["text"],
+          "output": ["text"]
+        },
+        "limit": {
+          "context": 262144,
+          "output": 65536
+        }
+      },
+      "TeleChat3-438B-A24B": {
+        "modelID": "TeleChat3-438B-A24B",
+        "name": "TeleChat3-438B-A24B",
+        "capabilities": {
+          "tools": true,
+          "input": ["text"],
+          "output": ["text"]
+        },
+        "limit": {
+          "context": 262144,
+          "output": 65536
+        }
       }
     }
   }
