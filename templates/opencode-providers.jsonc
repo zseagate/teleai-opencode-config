@@ -1,6 +1,13 @@
 // TeleAI OpenCode providers 配置块模板
 // 由 scripts/setup.sh 自动合并进 opencode.jsonc（用 START/END 标记定位，幂等替换）
 // 真实 Key 不写在这里，通过 /connect 手动输入或设置 TELEAI_API_KEY_X 环境变量
+//
+// 限流说明（2026-12 控制台实测，OpenCode 配置无法声明限流，由服务端强制）：
+//   Xing4.1-Preview        100 RPM（每分钟请求数）
+//   Xing4.0-29B-A4B        5 QPS（每秒请求数）
+//   Xing4.0-29B-Intent     5 QPS（每秒请求数）
+// 输入价格：Xing4.1-Preview 0.0003 元/千Tokens；Xing4.0-29B-A4B / Xing4.0-29B-Intent 0.0015 元/千Tokens
+// 超限返回 429；A/B/C 三个 provider 对应三个账号，可分摊请求量
 {
   "xinghe4.1-preview-a": {
     "name": "TeleAI 星辰 Xing4.1-Preview (A)",
@@ -14,6 +21,7 @@
     },
     "models": {
       "Xing4.1-Preview": {
+        // 限流 100 RPM；输入 0.0003 元/千Tokens
         "modelID": "Xing4.1-Preview",
         "name": "Xing4.1-Preview",
         "capabilities": {
@@ -32,6 +40,7 @@
         }
       },
       "Xing4.0-29B-A4B": {
+        // 限流 5 QPS；输入 0.0015 元/千Tokens
         "modelID": "Xing4.0-29B-A4B",
         "name": "Xing4.0-29B-A4B",
         "capabilities": {
@@ -44,9 +53,10 @@
           "output": 65536
         }
       },
-      "TeleChat3-438B-A24B": {
-        "modelID": "TeleChat3-438B-A24B",
-        "name": "TeleChat3-438B-A24B",
+      "Xing4.0-29B-Intent": {
+        // 限流 5 QPS；输入 0.0015 元/千Tokens（limit 按同系列 A4B 估算，可按控制台调整）
+        "modelID": "Xing4.0-29B-Intent",
+        "name": "Xing4.0-29B-Intent",
         "capabilities": {
           "tools": true,
           "input": ["text"],
@@ -71,6 +81,7 @@
     },
     "models": {
       "Xing4.1-Preview": {
+        // 限流 100 RPM；输入 0.0003 元/千Tokens
         "modelID": "Xing4.1-Preview",
         "name": "Xing4.1-Preview",
         "capabilities": {
@@ -89,6 +100,7 @@
         }
       },
       "Xing4.0-29B-A4B": {
+        // 限流 5 QPS；输入 0.0015 元/千Tokens
         "modelID": "Xing4.0-29B-A4B",
         "name": "Xing4.0-29B-A4B",
         "capabilities": {
@@ -101,9 +113,10 @@
           "output": 65536
         }
       },
-      "TeleChat3-438B-A24B": {
-        "modelID": "TeleChat3-438B-A24B",
-        "name": "TeleChat3-438B-A24B",
+      "Xing4.0-29B-Intent": {
+        // 限流 5 QPS；输入 0.0015 元/千Tokens（limit 按同系列 A4B 估算，可按控制台调整）
+        "modelID": "Xing4.0-29B-Intent",
+        "name": "Xing4.0-29B-Intent",
         "capabilities": {
           "tools": true,
           "input": ["text"],
@@ -128,6 +141,7 @@
     },
     "models": {
       "Xing4.1-Preview": {
+        // 限流 100 RPM；输入 0.0003 元/千Tokens
         "modelID": "Xing4.1-Preview",
         "name": "Xing4.1-Preview",
         "capabilities": {
@@ -146,6 +160,7 @@
         }
       },
       "Xing4.0-29B-A4B": {
+        // 限流 5 QPS；输入 0.0015 元/千Tokens
         "modelID": "Xing4.0-29B-A4B",
         "name": "Xing4.0-29B-A4B",
         "capabilities": {
@@ -158,9 +173,10 @@
           "output": 65536
         }
       },
-      "TeleChat3-438B-A24B": {
-        "modelID": "TeleChat3-438B-A24B",
-        "name": "TeleChat3-438B-A24B",
+      "Xing4.0-29B-Intent": {
+        // 限流 5 QPS；输入 0.0015 元/千Tokens（limit 按同系列 A4B 估算，可按控制台调整）
+        "modelID": "Xing4.0-29B-Intent",
+        "name": "Xing4.0-29B-Intent",
         "capabilities": {
           "tools": true,
           "input": ["text"],

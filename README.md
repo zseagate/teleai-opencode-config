@@ -2,7 +2,7 @@
 
 把中国电信天翼 AI（TeleAI）星辰大模型接入 OpenCode 的可复用配置包。下次配置（或换机器）时直接运行 `scripts/setup.sh` 即可，无需重新摸索。
 
-- 适用模型：`Xing4.0-29B-A4B`、`TeleChat3-438B-A24B`、`Xing4.1-Preview`、`Xing4.0-29B-Intent`
+- 适用模型：`Xing4.0-29B-A4B`、`Xing4.1-Preview`、`Xing4.0-29B-Intent`
 - 接入协议：OpenAI Chat Completions 兼容（`https://api-maas.teleai.com.cn/v1`）
 - 官方文档：<https://www.teleai.com.cn/doc/1mfpY9scVkTSGc4lh8HD/my1outsDdIS0SLf1sbDX>
 
@@ -72,6 +72,8 @@ opencode models | grep xinghe
 4. 把 providers 配置块合并进 `opencode.jsonc`（用标记注释定位，已存在则整体替换）。
 5. 输出验证命令。
 
+> `--merge-only` 模式：跳过 Key 文件读取与环境变量写入，只合并 providers 配置块（配合 `/connect` 手动输入 Key 使用）。
+
 ## 手动配置参考
 
 ### providers 配置块（templates/opencode-providers.jsonc）
@@ -120,9 +122,9 @@ opencode models | grep xinghe
           "output": 65536
         }
       },
-      "TeleChat3-438B-A24B": {
-        "modelID": "TeleChat3-438B-A24B",
-        "name": "TeleChat3-438B-A24B",
+      "Xing4.0-29B-Intent": {
+        "modelID": "Xing4.0-29B-Intent",
+        "name": "Xing4.0-29B-Intent",
         "capabilities": {
           "tools": true,
           "input": ["text"],
@@ -146,11 +148,14 @@ opencode models | grep xinghe
 - `modelID` 必须是官方模型 ID（`Xing4.1-Preview` 等），不可自定义。
 - **`limit` 字段必须声明**，否则 OpenCode 按默认 200K/32K 处理，长对话会被过早压缩。
 
-| 模型 | 上下文 | 输出 |
-|---|---|---|
-| Xing4.1-Preview | 1,048,576 | 131,072 |
-| Xing4.0-29B-A4B | 262,144 | 65,536 |
-| TeleChat3-438B-A24B | 262,144 | 65,536 |
+| 模型 | 上下文 | 输出 | 限流（服务端强制） | 输入价格 |
+|---|---|---|---|---|
+| Xing4.1-Preview | 1,048,576 | 131,072 | 100 RPM | 0.0003 元/千Tokens |
+| Xing4.0-29B-A4B | 262,144 | 65,536 | 5 QPS | 0.0015 元/千Tokens |
+| Xing4.0-29B-Intent | 262,144 | 65,536 | 5 QPS | 0.0015 元/千Tokens |
+
+> 限流说明：OpenCode 配置无法声明请求限流（schema 中无相关字段），由 TeleAI 服务端强制，超限返回 429。
+> A/B/C 三个 provider 对应三个账号额度，可分摊请求量。A/B/C 之间切换方式见下方「多 Key 额度切换」。
 
 - **`compatibility.supportsPromptCacheKey: false`**（provider 级）：TeleAI 接口不支持 `prompt_cache_key` 请求头，避免被拒绝。
 - **`compatibility.reasoningField: "reasoning_content"`**（Xing4.1-Preview 模型级）：OpenCode 通过此字段正确读取和回传思考内容，多轮对话时思考不丢失。
@@ -208,6 +213,7 @@ opencode models | grep xinghe
 | 输出被截断 | `max_completion_tokens`/`max_tokens` 太小，文档建议输出 ≤ 64K（Xing4.1-Preview ≤ 128K） |
 | 思考内容不显示 | 检查 Xing4.1-Preview 模型是否声明了 `compatibility.reasoningField: "reasoning_content"` |
 | 长对话过早压缩 | 检查模型是否声明了正确的 `limit.context` 值 |
+| HTTP 429（限流） | 超出模型限流（Xing4.1-Preview 100 RPM / Xing4.0-29B 系列 5 QPS），稍后重试或切换到 B/C provider |
 
 ## 安全说明
 
