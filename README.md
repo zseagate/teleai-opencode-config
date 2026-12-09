@@ -131,8 +131,8 @@ opencode models | grep xinghe
           "output": ["text"]
         },
         "limit": {
-          "context": 262144,
-          "output": 65536
+          "context": 32768,
+          "output": 8192
         }
       }
     }
@@ -152,7 +152,7 @@ opencode models | grep xinghe
 |---|---|---|---|---|
 | Xing4.1-Preview | 1,048,576 | 131,072 | 100 RPM | 0.0003 元/千Tokens |
 | Xing4.0-29B-A4B | 262,144 | 65,536 | 5 QPS | 0.0015 元/千Tokens |
-| Xing4.0-29B-Intent | 262,144 | 65,536 | 5 QPS | 0.0015 元/千Tokens |
+| Xing4.0-29B-Intent | 32,768 | 8,192 | 5 QPS | 0.0015 元/千Tokens |
 
 > 限流说明：OpenCode 配置无法声明请求限流（schema 中无相关字段），由 TeleAI 服务端强制，超限返回 429。
 > A/B/C 三个 provider 对应三个账号额度，可分摊请求量。A/B/C 之间切换方式见下方「多 Key 额度切换」。
@@ -213,6 +213,7 @@ opencode models | grep xinghe
 | 输出被截断 | `max_completion_tokens`/`max_tokens` 太小，文档建议输出 ≤ 64K（Xing4.1-Preview ≤ 128K） |
 | 思考内容不显示 | 检查 Xing4.1-Preview 模型是否声明了 `compatibility.reasoningField: "reasoning_content"` |
 | 长对话过早压缩 | 检查模型是否声明了正确的 `limit.context` 值 |
+| 报错 `max_completion_tokens=... cannot be greater than max_model_len` | 声明的 `limit.output` 超过模型实际上限，按报错里的 `max_total_tokens` 调小 `limit.context`/`limit.output` 后重跑 `setup.sh --merge-only` |
 | HTTP 429（限流） | 超出模型限流（Xing4.1-Preview 100 RPM / Xing4.0-29B 系列 5 QPS），稍后重试或切换到 B/C provider |
 
 ## 安全说明
