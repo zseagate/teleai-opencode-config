@@ -159,6 +159,7 @@ opencode models | grep xinghe
 
 - **`compatibility.supportsPromptCacheKey: false`**（provider 级）：TeleAI 接口不支持 `prompt_cache_key` 请求头，避免被拒绝。
 - **`compatibility.reasoningField: "reasoning_content"`**（Xing4.1-Preview 模型级）：OpenCode 通过此字段正确读取和回传思考内容，多轮对话时思考不丢失。
+- **`tools: false`**（Xing4.0-29B-Intent 模型级）：Intent 是垂类意图模型，不做工具调用，只输出结构化 JSON，不影响作为文本/JSON 输出模型使用。
 
 ### 默认模型
 

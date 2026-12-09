@@ -55,10 +55,12 @@
       },
       "Xing4.0-29B-Intent": {
         // 限流 5 QPS；输入 0.0015 元/千Tokens（实测 max_total_tokens=32768）
+        // 注：Intent 为垂类意图模型，不支持 OpenAI 工具调用协议，仅输出结构化 JSON，
+        //   不参与 tool 轮询。tools: false，不会误用 tool-calling 输入格式。
         "modelID": "Xing4.0-29B-Intent",
         "name": "Xing4.0-29B-Intent",
         "capabilities": {
-          "tools": true,
+          "tools": false,
           "input": ["text"],
           "output": ["text"]
         },
@@ -115,10 +117,12 @@
       },
       "Xing4.0-29B-Intent": {
         // 限流 5 QPS；输入 0.0015 元/千Tokens（实测 max_total_tokens=32768）
+        // 注：Intent 为垂类意图模型，不支持 OpenAI 工具调用协议，仅输出结构化 JSON，
+        //   不参与 tool 轮询。tools: false，不会误用 tool-calling 输入格式。
         "modelID": "Xing4.0-29B-Intent",
         "name": "Xing4.0-29B-Intent",
         "capabilities": {
-          "tools": true,
+          "tools": false,
           "input": ["text"],
           "output": ["text"]
         },
@@ -175,10 +179,12 @@
       },
       "Xing4.0-29B-Intent": {
         // 限流 5 QPS；输入 0.0015 元/千Tokens（实测 max_total_tokens=32768）
+        // 注：Intent 为垂类意图模型，不支持 OpenAI 工具调用协议，仅输出结构化 JSON，
+        //   不参与 tool 轮询。tools: false，不会误用 tool-calling 输入格式。
         "modelID": "Xing4.0-29B-Intent",
         "name": "Xing4.0-29B-Intent",
         "capabilities": {
-          "tools": true,
+          "tools": false,
           "input": ["text"],
           "output": ["text"]
         },
